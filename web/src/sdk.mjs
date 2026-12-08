@@ -198,6 +198,10 @@ export function createSDK(platform = {}) {
       setProjection(projection) { return command({type:'setProjection',projection}); },
       select(selection) { return command({type:'select',selection}); },
       clearSelection() { return command({type:'clearSelection'}); },
+      applyUmap(dimensions = 2) {
+        if (dimensions !== 2 && dimensions !== 3) return Promise.reject(Error('UMAP dimensions must be 2 or 3'));
+        return command({type:'applyUmap',dimensions});
+      },
       frame() { return command({type:'frame'}); },
       setSettings(settings) {
         if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return Promise.reject(Error('Settings must be an object'));

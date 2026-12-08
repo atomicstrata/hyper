@@ -76,6 +76,13 @@ The large star-import interactive preset seeds, refines for 64 steps, and starts
 paused. Scripted tours retain their previous Legacy behavior. Algorithm details,
 control ranges, and limits are in the [Spatial guide](mathlib-demo.md#full-spatial-overview).
 
+The core also computes a 2D or 3D UMAP from sparse vertex memberships. Neighbor
+search accumulates intersections one vertex at a time. Large hyperedges can
+require quadratic work in their arity. The core retains the ranked neighbors
+through the UMAP fit, checks candidate overlaps against the original incidences,
+and refines the positions before computing hub centroids. Both viewers use the same one-shot fit,
+pause the force layout, invalidate position-dependent geometry, and frame the result. Only the 2D action aligns the camera with the XY plane.
+
 ## Viewer replacement and optional exploration
 
 The renderer owns Bevy resources for layout, hulls, line caches, selection,

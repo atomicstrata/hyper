@@ -40,6 +40,7 @@ impl FocusScope {
 #[derive(Resource, Debug, Default)]
 pub struct FrameRequest {
     pub pending: bool,
+    pub face_xy: bool,
 }
 
 /// Floor so 5% hull fills still read when everything else recedes.

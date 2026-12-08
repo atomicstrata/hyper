@@ -50,6 +50,8 @@ export interface HyperViewer {
   setProjection(projection: Projection): Promise<void>;
   select(selection: Selection): Promise<void>;
   clearSelection(): Promise<void>;
+  /** Fit a membership UMAP in 2D (default) or 3D, pause forces and frame the result. */
+  applyUmap(dimensions?: 2 | 3): Promise<void>;
   frame(): Promise<void>;
   setSettings(settings: Partial<ViewerSettings>): Promise<void>;
   /** Returns a detached snapshot of the latest acknowledged or published state. */

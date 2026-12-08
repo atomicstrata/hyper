@@ -80,6 +80,23 @@ not affect those links. The global `repulsion`, `gravity`, `dt`, and `damping`
 settings apply to every model. Legacy uses `attraction`, `ideal_length`, and
 `centroid_attraction`; Normalized and LinLog use `TopologySettings` instead.
 
+### UMAP layout
+
+`hyper_viz::umap_positions(&scene)` returns one `Vec3` per scene node in scene
+order, with Z fixed at zero. For a spatial fit, use
+`umap_positions_with_dimensions(&scene, UmapDimensions::Three)` to optimize
+X, Y and Z. Both layouts place isolated vertices on the outer XY ring. The fit uses binary membership sets, Jaccard
+distance, up to 15 overlapping neighbors per vertex, and 200 optimization
+epochs with a fixed seed. After the fit, local two-means on those neighbors
+identifies candidate splits. Each side needs at least three neighbors and
+support from at least two hyperedges. A qualifying side holds a two-thirds
+majority of the other members in at least one-third of the vertex's non-unary
+edges. The refinement draws the vertex and a strong incidence match from each
+side closer, with a penalty for displacement from their fitted positions.
+A bipartite hub sits at its members’ final mean position.
+Vertices sharing no hyperedge with another vertex appear on a separate ring.
+An empty hub sits at the origin.
+
 ### Directed dependency queries
 
 Direction requires an arity-two native hyperedge with `kind: "import"` and string

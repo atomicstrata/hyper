@@ -168,6 +168,21 @@ impl GraphLayout {
         self.running = false;
     }
 
+    /// Fit a planar UMAP of vertex memberships and pause the force simulation.
+    pub fn apply_umap(&mut self) {
+        self.apply_umap_with_dimensions(hyper_viz::UmapDimensions::Two);
+    }
+
+    /// Fit a membership UMAP in the requested dimensions and pause forces.
+    pub fn apply_umap_with_dimensions(&mut self, dimensions: hyper_viz::UmapDimensions) {
+        let start = Mono::now();
+        self.layout.positions = hyper_viz::umap_positions_with_dimensions(&self.scene, dimensions);
+        self.layout.velocities.fill(hyper_viz::Vec3::ZERO);
+        self.initialization_ms = start.elapsed_secs() * 1000.;
+        self.positions_revision += 1;
+        self.running = false;
+    }
+
     /// Hot-reload: keep force-layout positions for nodes that still exist (matched by stable id).
     pub fn from_scene_preserve(
         old: &GraphLayout,

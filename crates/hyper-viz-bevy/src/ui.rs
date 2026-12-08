@@ -327,8 +327,18 @@ fn ui_panels(
                                 layout.rebuild_structural();
                                 frame.pending = true;
                             }
+                            for (title, dimensions) in [
+                                ("Apply 2D UMAP", hyper_viz::UmapDimensions::Two),
+                                ("Apply 3D UMAP", hyper_viz::UmapDimensions::Three),
+                            ] {
+                                if ui.button(title).on_hover_text("Group vertices by shared hyperedge memberships and pause the simulation").clicked() {
+                                    layout.apply_umap_with_dimensions(dimensions);
+                                    frame.pending = true;
+                                    frame.face_xy = dimensions == hyper_viz::UmapDimensions::Two;
+                                }
+                            }
                             if layout.initialization_ms > 0. {
-                                ui.small(format!("Last rebuild: {:.0} ms (64 refinement steps)", layout.initialization_ms));
+                                ui.small(format!("Last rebuild: {:.0} ms", layout.initialization_ms));
                             }
                             if ui.button("Reinitialize neutral positions").clicked() {
                                 crate::graph::seed_neutral(&mut layout);

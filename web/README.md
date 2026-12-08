@@ -270,6 +270,7 @@ switching. Later device loss emits an `error` event; it does not trigger recover
 | `canvas` | `HTMLCanvasElement` | Current canvas, which can replace the supplied element during fallback/backend remount |
 | `backend` | `'webgpu' \| 'webgl2'` | Backend that actually started |
 | `loadJson(text)` | `Promise<void>` | Validate and replace the graph |
+| `applyUmap(dimensions?)` | `Promise<void>` | Fit the current graph in 2D (default) or 3D by shared hyperedge memberships, pause forces, and frame the result |
 | `setProjection(value)` | `Promise<void>` | `'bipartite'` (initial default), `'clique'`, or `'star'` |
 | `select({vertices, hyperedges})` | `Promise<void>` | Replace selection using native string IDs; provide both arrays |
 | `clearSelection()` | `Promise<void>` | Clear vertex and hyperedge selections |

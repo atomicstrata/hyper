@@ -1,6 +1,6 @@
 //! Commands operate on the same resources as the native viewer.
 use bevy::prelude::*;
-use hyper_viz::{Hypergraph, NodeRole, Projection, from_json_str};
+use hyper_viz::{Hypergraph, NodeRole, Projection, UmapDimensions, from_json_str};
 use hyper_viz_bevy::host::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -16,6 +16,7 @@ pub(crate) enum Command {
     Select { selection: Selection },
     ClearSelection,
     Frame,
+    ApplyUmap { dimensions: Option<u8> },
     SetSettings { settings: Settings },
     Dispose,
 }
@@ -151,6 +152,19 @@ pub(crate) fn apply(world: &mut World, command: Command) -> Result<(), String> {
         }
         Command::ClearSelection => world.resource_mut::<SelectionState>().clear(),
         Command::Frame => world.resource_mut::<FrameRequest>().pending = true,
+        Command::ApplyUmap { dimensions } => {
+            let dimensions = match dimensions {
+                None | Some(2) => UmapDimensions::Two,
+                Some(3) => UmapDimensions::Three,
+                _ => return Err("UMAP dimensions must be 2 or 3".into()),
+            };
+            world
+                .resource_mut::<GraphLayout>()
+                .apply_umap_with_dimensions(dimensions);
+            let mut frame = world.resource_mut::<FrameRequest>();
+            frame.pending = true;
+            frame.face_xy = dimensions == UmapDimensions::Two;
+        }
         Command::SetSettings { settings } => apply_settings(world, settings)?,
         Command::Dispose => {
             world.write_message(AppExit::Success);
@@ -296,6 +310,71 @@ mod tests {
         world.init_resource::<HyperedgeHullSettings>();
         world.init_resource::<NodeRenderSettings>();
         world
+    }
+
+    #[test]
+    fn umap_command_pauses_reframes_and_preserves_selection() {
+        let mut w = world();
+        apply(
+            &mut w,
+            Command::Select {
+                selection: Selection {
+                    vertices: vec!["a".into()],
+                    hyperedges: vec!["ab".into()],
+                },
+            },
+        )
+        .unwrap();
+        apply(
+            &mut w,
+            serde_json::from_str(r#"{"type":"applyUmap"}"#).unwrap(),
+        )
+        .unwrap();
+        let layout = w.resource::<GraphLayout>();
+        assert!(!layout.running);
+        assert!(layout.layout.positions.iter().all(|v| v.z == 0.));
+        assert_eq!(layout.positions_revision, 1);
+        let frame = w.resource::<FrameRequest>();
+        assert!(frame.pending && frame.face_xy);
+        assert!(
+            apply(
+                &mut w,
+                Command::ApplyUmap {
+                    dimensions: Some(4)
+                }
+            )
+            .is_err()
+        );
+        assert_eq!(w.resource::<GraphLayout>().positions_revision, 1);
+        apply(
+            &mut w,
+            serde_json::from_str(r#"{"type":"applyUmap","dimensions":3}"#).unwrap(),
+        )
+        .unwrap();
+        let layout = w.resource::<GraphLayout>();
+        assert!(!layout.running);
+        assert!(layout.layout.positions.iter().any(|v| v.z.abs() > 0.01));
+        let frame = w.resource::<FrameRequest>();
+        assert!(frame.pending && !frame.face_xy);
+        apply(
+            &mut w,
+            Command::ApplyUmap {
+                dimensions: Some(2),
+            },
+        )
+        .unwrap();
+        assert!(
+            w.resource::<GraphLayout>()
+                .layout
+                .positions
+                .iter()
+                .all(|v| v.z == 0.)
+        );
+
+        assert_eq!(
+            snapshot(&w)["selection"],
+            json!({"vertices":["a"], "hyperedges":["ab"]})
+        );
     }
 
     #[test]
