@@ -145,6 +145,17 @@ label, status, and a location taken from the ID (`repo:…`, `wt:…`, `pr:…`)
 Click a row to narrow the selection to that node. Picking hits vertices, hull
 triangles, and two-member segments. Hidden hubs are not pickable.
 
+## View shared memberships with UMAP
+
+Choose **Layout → Apply 2D UMAP** or **Apply 3D UMAP** in the spatial viewer. Vertices with similar
+hyperedge memberships tend to appear close together. When separate hyperedges
+repeatedly connect a vertex to two distinct neighborhoods, the layout draws
+that vertex and a representative from each neighborhood closer together.
+Vertices with no shared membership appear around the outside. Both actions frame the result and pause forces. The 2D action faces the
+embedding head-on. The 3D action keeps the current viewing angle. Drag to orbit. You can pick vertices and inspect hyperedges as usual.
+Press **Space** to resume forces. Apply UMAP again after loading changed data
+to fit the new memberships.
+
 ## Display settings
 
 The default bipartite projection adds a hub for each hyperedge. Hubs are hidden

@@ -61,11 +61,23 @@ try {
       window.b=await createHyperViewer({canvas:document.querySelector('#b'),backend:'webgl2'});
       const raw=await (await fetch('./demo/sample.json')).text();
       await Promise.all([a.loadJson(raw),b.loadJson(raw)]);
-      await Promise.all([a.setSettings({layoutRunning:false}),b.setSettings({layoutRunning:false})]);
+      await Promise.all([a.applyUmap(), b.applyUmap()]);
     });
+    assert.deepEqual(await p.evaluate(()=>[a.getState().settings.layoutRunning,b.getState().settings.layoutRunning]),[false,false]);
     assert.deepEqual(await p.evaluate(()=>[a.backend,b.backend,a.getState().graph.vertices,b.getState().graph.vertices]),['webgpu','webgl2',5,5]);
     assert.deepEqual(await p.evaluate(()=>[a.getState().renderer.backend,b.getState().renderer.backend]),['BrowserWebGpu','Gl']);
+    await p.waitForFunction(()=>[a,b].every(viewer=>{
+      const camera=viewer.getState().camera;
+      return camera && Math.abs(camera.pitch)<0.01 && Math.abs(camera.yaw)<0.01;
+    }));
     await p.screenshot({path:process.env.HYPER_SCREENSHOT ?? '/tmp/hyper-browser-sdk.png'});
+  });
+  await check('3D UMAP pauses and frames both renderers',async()=>{
+    const states=await p.evaluate(async()=>{
+      await Promise.all([a.applyUmap(3),b.applyUmap(3)]);
+      return [a,b].map(v=>v.getState());
+    });
+    assert.ok(states.every(state=>!state.settings.layoutRunning && state.graph.vertices===5));
   });
   await check('camera movement and canvas resizing are independent',async()=>{
     await p.evaluate(async()=>{const raw=JSON.stringify({version:'hypergraph.v1',vertices:[{id:'x',label:'X'},{id:'y',label:'Y'},{id:'z',label:'Z'}],hyperedges:[{id:'h',vertices:['x','y','z']}]});await a.loadJson(raw);await b.loadJson(raw);await a.frame();await b.frame();await new Promise(resolve=>{let n=40;function frame(){if(--n)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});});

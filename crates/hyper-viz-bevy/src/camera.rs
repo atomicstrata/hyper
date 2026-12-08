@@ -121,6 +121,12 @@ fn apply_frame_request(
         return;
     }
     request.pending = false;
+    if std::mem::take(&mut request.face_xy) {
+        for mut camera in &mut cam_q {
+            camera.target_yaw = 0.;
+            camera.target_pitch = 0.;
+        }
+    }
     let indices = frame_indices(&layout, &attention, &focus);
     let positions = frame_positions(&layout, &indices, hull_settings.hide_hubs);
     apply_camera_fit(&mut cam_q, &positions);

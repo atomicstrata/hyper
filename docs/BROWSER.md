@@ -98,6 +98,11 @@ are transferred to JavaScript.
   accepted according to the core's existing semantics.
 - `setProjection('bipartite' | 'clique' | 'star')`: project the retained source
   graph; preserve node positions and selection by stable ID where possible.
+- `await viewer.applyUmap()` computes a 2D layout from shared hyperedge
+  memberships, pauses forces and frames the result. The demo exposes this as
+  **Apply 2D UMAP**. Use `await viewer.applyUmap(3)` or **Apply 3D UMAP** for
+  a spatial fit that preserves the orbit angle. Call either after `loadJson()`.
+  Use `setSettings({layoutRunning: true})` to resume forces.
 - `select({vertices, hyperedges})`, `clearSelection()`, `frame()`: manipulate
   the viewer. Unknown IDs reject the entire selection request.
 - `setSettings(patch)`: change layout, focus, attention, lasso, hull and label

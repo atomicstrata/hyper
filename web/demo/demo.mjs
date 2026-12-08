@@ -26,6 +26,12 @@ for(const [title,fixture] of [['Coauthorship','sample.json'],['HIF identities','
     }
   }
   const action=fn=>()=>Promise.resolve().then(()=>{errorBox.hidden=true;return fn();}).catch(report);
+  for (const button of section.querySelectorAll('button[data-dimensions]')) {
+    button.onclick=action(async()=>{
+      await viewer.applyUmap(Number(button.dataset.dimensions));
+      section.querySelector('.pause').textContent='Resume layout';
+    });
+  }
   section.querySelector('.frame').onclick=action(()=>viewer.frame());
   section.querySelector('.projection').onchange=action(()=>viewer.setProjection(section.querySelector('.projection').value));
   section.querySelector('.pause').onclick=action(async()=>{

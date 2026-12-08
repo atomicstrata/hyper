@@ -42,6 +42,8 @@ pub mod schema;
 pub mod semantics;
 pub mod session;
 pub mod topology;
+pub mod umap;
+pub use umap::{UmapDimensions, umap_positions, umap_positions_with_dimensions};
 
 pub use dependency::{
     DependencyIndex, DependencyScope, DirectedImport, ScopeOptions, TraversalDepth,
